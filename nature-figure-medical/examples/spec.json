@@ -1,0 +1,61 @@
+{
+  "claim": "Illustrative layout only; replace with verified research claim",
+  "journal": "Nature-style; verify target journal",
+  "width_mm": 183,
+  "height_mm": 100,
+  "rows": 1,
+  "cols": 2,
+  "dpi": 600,
+  "panels": [
+    {
+      "id": "a",
+      "role": "Representative morphology",
+      "type": "image",
+      "row": 0,
+      "col": 0,
+      "title": "Histology",
+      "image_cols": 2,
+      "scale_required": true,
+      "images": [
+        {
+          "path": "control.png",
+          "label": "Control",
+          "scale": {
+            "um_per_px": 0.5,
+            "length_um": 50
+          }
+        },
+        {
+          "path": "treated.png",
+          "label": "Treatment",
+          "scale": {
+            "um_per_px": 0.5,
+            "length_um": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "role": "Quantitative evidence",
+      "type": "bar",
+      "row": 0,
+      "col": 1,
+      "title": "Quantification",
+      "path": "values.csv",
+      "x": "group",
+      "y": "value",
+      "error": "sd",
+      "ylabel": "Measured value",
+      "statistics": {
+        "n": "REPLACE",
+        "replicates": "REPLACE",
+        "center": "mean",
+        "spread": "SD",
+        "test": "REPLACE",
+        "correction": "REPLACE",
+        "comparison": "REPLACE"
+      }
+    }
+  ]
+}
