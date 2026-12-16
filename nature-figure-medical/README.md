@@ -13,5 +13,8 @@
  
 输出 PDF、SVG、PNG、TIFF、预览、provenance.json、status.json 和原版 QA 报告。读取 status.json 和必要的异常报告，避免重复读取大图。最终由研究人员核对医学事实、统计、原图、比例尺及期刊要求。复杂机制图和 R 工作流回退到原版，不宣称模板覆盖所有图型。
  
+## 原版统计图模板
+可直接运行 `python nature-figure-medical/scripts/plot_templates.py --help`，复用 volcano、ROC、dotplot、marginal、paired 五类模板。具体 CSV 参数见 `references/template-catalog.md`；最终仍需执行原版 QA。混合组图中的可编辑统计图优先使用 medical.py，复杂排版走自定义路线。
+
 ## Token 优化
 固定 spec、参数化模板、缓存缩略图、批量审计、短日志、按需加载文档；不缓存最终审计，不降低输出分辨率，不自动修饰原始医学图像。未实测 Token 或审美等价性，需用真实组图基准对照。
