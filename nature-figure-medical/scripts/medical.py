@@ -15,7 +15,7 @@ import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from audit_panel_alignment import require_matplotlib_panel_alignment
 
 HERE = Path(__file__).resolve().parent
@@ -195,10 +195,11 @@ def image_plate(ax, p, infos, warnings):
             ax.text(x+cw/2,y+ch-label_h/2,info["label"],ha="center",va="center",fontsize=6)
         if info["scale"]:
             scale=info["scale"]
-            length=scale["length_um"]/scale["um_per_px"]/w*draw_w
+            length=float(scale["length_um"])/float(scale["um_per_px"])/w*draw_w
             sx=left+draw_w*.08; sy=bottom+draw_h*.09
-            ax.plot([sx,sx+length],[sy,sy],color="white",linewidth=2,solid_capstyle="butt")
-            ax.text(sx+length/2,sy+draw_h*.04,f"{scale['length_um']:g} µm",
+            ax.plot([sx,sx+length],[sy,sy],color="black",linewidth=3,solid_capstyle="butt")
+            ax.plot([sx,sx+length],[sy,sy],color="white",linewidth=1.5,solid_capstyle="butt")
+            ax.text(sx+length/2,sy+draw_h*.04,f"{float(scale['length_um']):g} µm",
                     color="white",fontsize=6,ha="center",va="bottom",
                     bbox={"facecolor":"black","edgecolor":"none","pad":0.6})
     ax.set_xlim(0,1); ax.set_ylim(0,1)
@@ -314,10 +315,19 @@ def main():
     # Unique run avoids stale QA or overwriting source/previous output.
     out.mkdir(parents=True,exist_ok=True)
     run=Path(tempfile.mkdtemp(prefix="run-",dir=out))
-    status={"state":"BLOCKED","run":str(run),"human_review_required":True}
+    status={"state":"BLOCKED","run":str(run),"source_spec":str(spec),"human_review_required":True}
     try:
         s=read_spec(spec)
-        write_json(run/"spec.json",s)
+        saved=json.loads(json.dumps(s))
+        for p in saved["panels"]:
+            if p["type"] in IMAGE_TYPES:
+                for e in p["images"]:
+                    for key in ("path","raw_path"):
+                        if e.get(key):
+                            e[key]=str(source(spec.parent,e[key]))
+            else:
+                p["path"]=str(source(spec.parent,p["path"]))
+        write_json(run/"spec.json",saved)
         entries,warnings=inventory(s,spec.parent,run,out/".thumb-cache")
         if args.command=="inventory":
             status.update(state="INVENTORY_ONLY",images=len(entries),warning_count=len(warnings))
