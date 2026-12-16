@@ -1,0 +1,25 @@
+name: Nature Figure Medical smoke tests
+on:
+  push:
+    branches: [nature-figure-medical]
+    paths:
+      - 'nature-figure-medical/**'
+      - '.github/workflows/nature-figure-medical.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nature-figure-medical
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r nature-figure-medical/requirements.txt
+      - run: python -m unittest discover -s nature-figure-medical/tests -v
+      - run: python nature-figure-medical/scripts/audit_panel_alignment.py --self-test
+      - run: python nature-figure-medical/scripts/validate_figure.py --self-test
+      - run: python nature-figure-medical/scripts/audit_figure_collisions.py --self-test
